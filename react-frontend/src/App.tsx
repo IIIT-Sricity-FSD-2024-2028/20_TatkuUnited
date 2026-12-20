@@ -1,4 +1,7 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 
 import Landing from "./pages/general/landing/LandingPage";
 import Register from "./pages/general/RegisterPage";
@@ -18,6 +21,35 @@ import ServicePage from "./pages/general/servicePage";
 // import ForbiddenAccess from "./pages/components/forbiddenAccess";
 
 function App() {
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let active = true;
+    let backButtonListener: PluginListenerHandle | undefined;
+    void CapacitorApp.addListener("backButton", ({ canGoBack }) => {
+      if (canGoBack || window.history.length > 1) {
+        window.history.back();
+      } else {
+        void CapacitorApp.exitApp();
+      }
+    })
+      .then((listener) => {
+        if (active) {
+          backButtonListener = listener;
+        } else {
+          void listener.remove();
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Unable to register Android back-button listener", error);
+      });
+
+    return () => {
+      active = false;
+      void backButtonListener?.remove();
+    };
+  }, []);
+
   return (
     <ReduxProvider store={store}>
         <BrowserRouter>
