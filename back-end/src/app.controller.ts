@@ -26,4 +26,19 @@ export class AppController {
   getHello(): string {
     return this.appService.getHello();
   }
+
+  @Public()
+  @Get('health')
+  @ApiOperation({ summary: 'Render health check' })
+  @ApiResponse({
+    status: 200,
+    description: 'Service is healthy and responding.',
+    schema: {
+      type: 'object',
+      properties: { status: { type: 'string', example: 'ok' } },
+    },
+  })
+  health(): { status: 'ok' } {
+    return { status: 'ok' };
+  }
 }

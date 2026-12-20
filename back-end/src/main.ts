@@ -184,8 +184,8 @@ async function bootstrap() {
     );
   }
 
-  const port = process.env.PORT ?? 3000;
-  await app.listen(port);
+  const port = process.env.PORT || 3000;
+  await app.listen(port, '0.0.0.0');
   logger.log(`Application successfully started on port ${port}`, 'Bootstrap');
   logger.log(
     `Swagger UI available at http://localhost:${port}/docs and http://localhost:${port}/api/docs`,
